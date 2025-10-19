@@ -303,12 +303,6 @@ class WordToDigitParser:
 
         It's safe to call it multiple times.
         """
-        if not self.closed:
-            if self.in_frac and self.frac_builder.value:
-                self._value.append(str(self.frac_builder.value))
-            elif not self.in_frac and self.int_builder.value:
-                self._value.append(str(self.int_builder.value))
-            self.closed = True
 
     def at_start_of_seq(self):
         """Return true if we are waiting for the start of the integer
