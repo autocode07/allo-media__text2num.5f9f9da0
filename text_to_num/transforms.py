@@ -69,18 +69,14 @@ def alpha2digit(text, relaxed=False):
     punct = re.findall(r'\s*[\.,;\(\)…\[\]:!\?]+\s*', text)
     if len(punct) < len(segments):
         punct.append('')
-    out_segments = []
     for segment, sep in zip(segments, punct):
         tokens = segment.split()
-        num_builder = WordToDigitParser(relaxed=relaxed)
         in_number = False
-        out_tokens = []
         for word, ahead in look_ahead(tokens):
             if num_builder.push(word.lower(), ahead):
                 in_number = True
             elif in_number:
                 out_tokens.append(num_builder.value)
-                num_builder = WordToDigitParser(relaxed=relaxed)
                 in_number = num_builder.push(word.lower(), ahead)
             if not in_number:
                 out_tokens.append(word)
