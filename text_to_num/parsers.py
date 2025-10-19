@@ -325,8 +325,8 @@ class WordToDigitParser:
                 not_numeric_word(following))
 
     def _push(self, word, look_ahead):
-        builder = self.frac_builder if self.in_frac else self.int_builder
-        return builder.push(word, look_ahead)
+        """TODO: Implement this function"""
+        pass
 
     def push(self, word, look_ahead=None):
         """Push next word from the stream.
