@@ -296,7 +296,8 @@ class WordToDigitParser:
 
     @property
     def value(self):
-        return ''.join(self._value)
+        """TODO: Implement this function"""
+        pass
 
     def close(self):
         """Signal end of input if input stream ends while still in a number.
