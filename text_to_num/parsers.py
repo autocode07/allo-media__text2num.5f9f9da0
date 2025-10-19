@@ -188,7 +188,7 @@ class WordStreamValueParser:
 
     def is_coef_appliable(self, coef):
         """Is this multiplier expected?"""
-        if coef > self.value and (self.value > 0 or coef == 1000):
+        if coef > self.value and (coef == 1000 or self.value > 0):
             # a multiplier can be applied to anything lesser than itself,
             # as long as it not zero (special case for 1000 which then implies 1)
             return True
