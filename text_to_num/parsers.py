@@ -150,60 +150,6 @@ class WordStreamValueParser:
         - ``self.value: int``
     """
 
-    def __init__(self, relaxed=False):
-        """Initialize the parser.
-
-        If ``relaxed`` is True, we treat the sequence "quatre vingt" as
-        a single "quatre-vingt".
-        """
-        self.relaxed = relaxed
-        self.on_hold = False
-        self.n000_val = 0  # the number value part > 1000
-        self.grp_val = 0  # the current three digit group value
-        self.last_word = None  # the last valid word for the current group
-
-    @property
-    def value(self):
-        """At any moment, get the value of the currently recognized number."""
-        return self.n000_val + self.grp_val
-
-    def group_expects(self, word, update=True):
-        """Does the current group expect ``word`` to complete it as a valid number?
-        ``word`` should not be a multiplier; multiplier should be handled first.
-        """
-        expected = False
-        if self.last_word is None:
-            expected = True
-        elif (self.last_word in UNITS and self.grp_val < 10 or
-              self.last_word in STENS and self.grp_val < 20):
-            expected = word in CENT
-        elif self.last_word in MTENS:
-            expected = word in UNITS or word in STENS and self.last_word in ("soixante", "quatre-vingt")
-        elif self.last_word in CENT:
-            expected = word not in CENT
-
-        if update:
-            self.last_word = word
-        return expected
-
-    def is_coef_appliable(self, coef):
-        """Is this multiplier expected?"""
-        if coef > self.value and (self.value > 0 or coef == 1000):
-            # a multiplier can be applied to anything lesser than itself,
-            # as long as it not zero (special case for 1000 which then implies 1)
-            return True
-        if coef * coef <= self.n000_val:
-            # a multiplier can not be applied to a value bigger than itself,
-            # so it must be applied to the current group only.
-            # ex. for "mille": "deux millions cent cinquante mille"
-            # ex. for "millions": "trois milliard deux cent millions"
-            # But not twice: "dix mille cinq mille" is invalid for example. Therefore,
-            # we test the square of ``coef``.
-            return self.grp_val > 0 or coef == 1000  # "mille" without unit before is additive
-        # TODO: There is one exception to the above rule: "de milliard"
-        # ex. : "mille milliards de milliards"
-        return False
-
     def push(self, word, look_ahead=None):
         """Push next word from the stream.
 
@@ -260,6 +206,60 @@ class WordStreamValueParser:
             self.on_hold = False
             return False
         return True
+
+    def group_expects(self, word, update=True):
+        """Does the current group expect ``word`` to complete it as a valid number?
+        ``word`` should not be a multiplier; multiplier should be handled first.
+        """
+        expected = False
+        if self.last_word is None:
+            expected = True
+        elif (self.last_word in UNITS and self.grp_val < 10 or
+              self.last_word in STENS and self.grp_val < 20):
+            expected = word in CENT
+        elif self.last_word in MTENS:
+            expected = word in UNITS or word in STENS and self.last_word in ("soixante", "quatre-vingt")
+        elif self.last_word in CENT:
+            expected = word not in CENT
+
+        if update:
+            self.last_word = word
+        return expected
+
+    def __init__(self, relaxed=False):
+        """Initialize the parser.
+
+        If ``relaxed`` is True, we treat the sequence "quatre vingt" as
+        a single "quatre-vingt".
+        """
+        self.relaxed = relaxed
+        self.on_hold = False
+        self.n000_val = 0  # the number value part > 1000
+        self.grp_val = 0  # the current three digit group value
+        self.last_word = None  # the last valid word for the current group
+
+    @property
+    def value(self):
+        """At any moment, get the value of the currently recognized number."""
+        return self.n000_val + self.grp_val
+
+    def is_coef_appliable(self, coef):
+        """Is this multiplier expected?"""
+        if coef > self.value and (self.value > 0 or coef == 1000):
+            # a multiplier can be applied to anything lesser than itself,
+            # as long as it not zero (special case for 1000 which then implies 1)
+            return True
+        if coef * coef <= self.n000_val:
+            # a multiplier can not be applied to a value bigger than itself,
+            # so it must be applied to the current group only.
+            # ex. for "mille": "deux millions cent cinquante mille"
+            # ex. for "millions": "trois milliard deux cent millions"
+            # But not twice: "dix mille cinq mille" is invalid for example. Therefore,
+            # we test the square of ``coef``.
+            return self.grp_val > 0 or coef == 1000  # "mille" without unit before is additive
+        # TODO: There is one exception to the above rule: "de milliard"
+        # ex. : "mille milliards de milliards"
+        return False
 
 
 # TODO: Look ahead:  "de milliard"
