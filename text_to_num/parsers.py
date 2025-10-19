@@ -320,10 +320,6 @@ class WordToDigitParser:
         """Return True if nothing valid parsed yet."""
         return not self.open
 
-    def is_article(self, word, following):
-        return (not self.open and (word == 'un' or word == 'une') and
-                not_numeric_word(following))
-
     def _push(self, word, look_ahead):
         builder = self.frac_builder if self.in_frac else self.int_builder
         return builder.push(word, look_ahead)
