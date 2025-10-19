@@ -281,52 +281,9 @@ class WordToDigitParser:
      - ``self.value``: str
     """
 
-    def __init__(self, relaxed=False):
-        """Initialize the parser.
-
-        If ``relaxed`` is True, we treat the sequence "quatre vingt" as
-        a single "quatre-vingt".
-        """
-        self._value = []
-        self.int_builder = WordStreamValueParser(relaxed=relaxed)
-        self.frac_builder = WordStreamValueParser(relaxed=relaxed)
-        self.in_frac = False
-        self.closed = False  # For deferred stop
-        self.open = False  # For efficiency
-
-    @property
-    def value(self):
-        return ''.join(self._value)
-
-    def close(self):
-        """Signal end of input if input stream ends while still in a number.
-
-        It's safe to call it multiple times.
-        """
-        if not self.closed:
-            if self.in_frac and self.frac_builder.value:
-                self._value.append(str(self.frac_builder.value))
-            elif not self.in_frac and self.int_builder.value:
-                self._value.append(str(self.int_builder.value))
-            self.closed = True
-
-    def at_start_of_seq(self):
-        """Return true if we are waiting for the start of the integer
-        part or the start of the fraction part."""
-        return (self.in_frac and self.frac_builder.value == 0
-                or not self.in_frac and self.int_builder.value == 0)
-
     def at_start(self):
         """Return True if nothing valid parsed yet."""
         return not self.open
-
-    def is_article(self, word, following):
-        return (not self.open and (word == 'un' or word == 'une') and
-                not_numeric_word(following))
-
-    def _push(self, word, look_ahead):
-        builder = self.frac_builder if self.in_frac else self.int_builder
-        return builder.push(word, look_ahead)
 
     def push(self, word, look_ahead=None):
         """Push next word from the stream.
@@ -365,3 +322,46 @@ class WordToDigitParser:
 
         self.open = True
         return True
+
+    def close(self):
+        """Signal end of input if input stream ends while still in a number.
+
+        It's safe to call it multiple times.
+        """
+        if not self.closed:
+            if self.in_frac and self.frac_builder.value:
+                self._value.append(str(self.frac_builder.value))
+            elif not self.in_frac and self.int_builder.value:
+                self._value.append(str(self.int_builder.value))
+            self.closed = True
+
+    def _push(self, word, look_ahead):
+        builder = self.frac_builder if self.in_frac else self.int_builder
+        return builder.push(word, look_ahead)
+
+    def __init__(self, relaxed=False):
+        """Initialize the parser.
+
+        If ``relaxed`` is True, we treat the sequence "quatre vingt" as
+        a single "quatre-vingt".
+        """
+        self._value = []
+        self.int_builder = WordStreamValueParser(relaxed=relaxed)
+        self.frac_builder = WordStreamValueParser(relaxed=relaxed)
+        self.in_frac = False
+        self.closed = False  # For deferred stop
+        self.open = False  # For efficiency
+
+    def is_article(self, word, following):
+        return (not self.open and (word == 'un' or word == 'une') and
+                not_numeric_word(following))
+
+    @property
+    def value(self):
+        return ''.join(self._value)
+
+    def at_start_of_seq(self):
+        """Return true if we are waiting for the start of the integer
+        part or the start of the fraction part."""
+        return (self.in_frac and self.frac_builder.value == 0
+                or not self.in_frac and self.int_builder.value == 0)
