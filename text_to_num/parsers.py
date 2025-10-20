@@ -171,20 +171,8 @@ class WordStreamValueParser:
         """Does the current group expect ``word`` to complete it as a valid number?
         ``word`` should not be a multiplier; multiplier should be handled first.
         """
-        expected = False
-        if self.last_word is None:
-            expected = True
-        elif (self.last_word in UNITS and self.grp_val < 10 or
-              self.last_word in STENS and self.grp_val < 20):
-            expected = word in CENT
-        elif self.last_word in MTENS:
-            expected = word in UNITS or word in STENS and self.last_word in ("soixante", "quatre-vingt")
-        elif self.last_word in CENT:
-            expected = word not in CENT
-
-        if update:
-            self.last_word = word
-        return expected
+        """TODO: Implement this function"""
+        pass
 
     def is_coef_appliable(self, coef):
         """Is this multiplier expected?"""
@@ -321,8 +309,8 @@ class WordToDigitParser:
         return not self.open
 
     def is_article(self, word, following):
-        return (not self.open and (word == 'un' or word == 'une') and
-                not_numeric_word(following))
+        """TODO: Implement this function"""
+        pass
 
     def _push(self, word, look_ahead):
         builder = self.frac_builder if self.in_frac else self.int_builder
